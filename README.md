@@ -2,6 +2,14 @@
 
 一份按人类通行学制排列的数学概念骨架，附中国传统教学法的嵌入位置。
 
+> **Abstract (English)** — A concept map of mathematics from age three to the PhD, laid out as seven stages, four seams, and six gear shifts. It is a discussion draft, not a validated curriculum: every substantive claim carries one of three tags — verified, unverified, or conjecture — and the stages follow the Chinese school system by default, with ages as reference points only.
+>
+> Chinese pedagogy (the *Xueji*, the abacus, the *Nine Chapters*) appears as entry points, never as the trunk. A second track organizes the same material by logical dependency rather than cognitive order, for readers who do not learn the way humans do.
+>
+> Formal verification is addressed only at the doctoral end; code is treated as an example generator, not a proof machine. The structure is written to be translatable; plain-language sections are meant to be rewritten, not translated.
+>
+> Corrections are welcome — especially where a claim should be tagged unverified rather than verified.
+
 > **定位声明**：这是**供讨论和迭代的数学学习地图**，不是经过验证的教学方案。概念位置、年龄分段、四道接缝都是设计草案；证据强弱与适用边界见 [22 篇](roadmap/22-证据强度与适用边界.md)。读之前请看那条声明，别把【猜】当地基用。
 
 ## 这份东西是什么
