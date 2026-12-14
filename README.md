@@ -4,7 +4,7 @@
 
 > **Abstract (English)** — A concept map of mathematics from age three to the PhD, laid out as seven stages, four seams, and six gear shifts. It is a discussion draft, not a validated curriculum: every substantive claim carries one of three tags — verified, unverified, or conjecture — and the stages follow the Chinese school system by default, with ages as reference points only.
 >
-> Chinese pedagogy (the *Xueji*, the abacus, the *Nine Chapters*) appears as entry points, never as the trunk. A second track organizes the same material by logical dependency rather than cognitive order, for readers who do not learn the way humans do.
+> Chinese pedagogy (the *Xueji*, the abacus, the *Nine Chapters*) appears as entry points, never as the trunk. A second track organizes the same material by logical dependency rather than cognitive order, for learners who do not follow a human developmental path.
 >
 > Formal verification is addressed only at the doctoral end; code is treated as an example generator, not a proof machine. The structure is written to be translatable; plain-language sections are meant to be rewritten, not translated.
 >
