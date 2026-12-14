@@ -9,6 +9,10 @@ B. 阶段篇 01-07 的"## 现实入口"节引子（开篇动机）
    1. 每条含 场景/对应/边界 三栏，边界非空
    2. 节头有三态标注（【猜/实/未】）
    3. 指向本学段例题篇的链接存在（防挂错篇）
+C. 阶段篇 01-07 的"## 本级接缝"节六问指针（审查者入口）
+   1. 含指向 40 篇六问体检的链接
+   2. 含"最弱"标注与具体问号（第 N 问）
+   3. 有三态标注
 
 用法：python tools/check_analogies.py
 退出码：存在 FAIL 时返回 1。
@@ -43,6 +47,9 @@ STAGE_FILES = {
 ID_RE = re.compile(r"P(幼儿园|小学|初中|高中|本科|硕士|博士)-(\d{2})")
 TABLE_SECTION_RE = re.compile(r"^##\s+现实对应")
 INTRO_SECTION_RE = re.compile(r"^##\s+现实入口")
+SEAM_SECTION_RE = re.compile(r"^##\s+本级接缝")
+SIXQ_LINK = "40-六问体检与改进方案.md"
+WEAKEST_RE = re.compile(r"最弱[：:]\s*\*\*第\s*[1-6]\s*问")
 SCENE_RE = re.compile(r"^-\s*场景：(.+?)\s*→\s*对应：(.+?)\s*。\s*边界：(.+?)\s*$")
 PLACEHOLDERS = {"", "—", "-", "无", "待补", "N/A", "TODO"}
 SKIP_HEADERS = ("现实物", "CS/IT 对应", "---")
@@ -154,10 +161,33 @@ def parse_intro(lines, seg, example_file, fails):
     return cases, checks
 
 
+def check_pointers(lines, seg, fails):
+    """检查阶段篇接缝节的六问指针，返回检查项数。"""
+    text = "\n".join(lines)
+    checks = 0
+    if not lines:
+        fails.append(f"[六问]{seg}：找不到'## 本级接缝'节")
+        return checks
+    # 1) 指向 40 篇
+    checks += 1
+    if SIXQ_LINK not in text:
+        fails.append(f"[六问]{seg}：接缝节未指向 {SIXQ_LINK}")
+    # 2) 最弱一问标注
+    checks += 1
+    if not WEAKEST_RE.search(text):
+        fails.append(f"[六问]{seg}：接缝节缺'最弱：第 N 问'标注")
+    # 3) 三态标注
+    checks += 1
+    if not re.search(r"【\s*(猜|实|未)", text):
+        fails.append(f"[六问]{seg}：六问指针缺三态标注")
+    return checks
+
+
 def main():
     bank_ids = load_bank_ids()
     t_cases = t_checks = 0   # 例题篇表格
     i_cases = i_checks = 0   # 阶段篇引子
+    p_checks = 0             # 阶段篇六问指针
     fails = []
 
     print("== A. 例题篇·现实对应表（解题锚点）==")
@@ -190,13 +220,21 @@ def main():
         i_checks += checks
         print(f"[{seg:<3}] {fname}：{cases} 条 / {checks} 项")
 
-    print(f"\n合计：表格 {t_cases} 条 / {t_checks} 项；引子 {i_cases} 条 / {i_checks} 项；题库真实 ID {len(bank_ids)} 个")
+    print("\n== C. 阶段篇·六问指针（审查者入口）==")
+    for seg, fname in STAGE_FILES.items():
+        p = ROADMAP / fname
+        lines = extract_section(p.read_text(encoding="utf-8"), SEAM_SECTION_RE)
+        n = check_pointers(lines, seg, fails)
+        p_checks += n
+        print(f"[{seg:<3}] {fname}：{n} 项")
+
+    print(f"\n合计：表格 {t_cases} 条 / {t_checks} 项；引子 {i_cases} 条 / {i_checks} 项；六问指针 {p_checks} 项；题库真实 ID {len(bank_ids)} 个")
     if fails:
         print(f"FAIL={len(fails)}")
         for f in fails:
             print("  -", f)
         return 1
-    print("FAIL=0  （表格：崩坏条件非空 / 三态齐 / ID 真实；引子：场景-对应-边界齐 / 边界非空 / 链接指向本学段）")
+    print("FAIL=0  （表格：崩坏条件非空 / 三态齐 / ID 真实；引子：场景-对应-边界齐 / 链接指向本学段；六问：指针指向40篇 / 最弱问标注 / 三态）")
     return 0
 
 
