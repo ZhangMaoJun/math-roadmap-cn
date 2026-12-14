@@ -8,6 +8,8 @@
 >
 > Formal verification is addressed only at the doctoral end; code is treated as an example generator, not a proof machine. The structure is written to be translatable; plain-language sections are meant to be rewritten, not translated.
 >
+> A companion guide addresses why the stages feel discontinuous to learners and how to respond: logical continuity and perceived continuity are not the same thing, and a gear shift is the mechanism by which the latter is reached.
+>
 > Corrections are welcome — especially where a claim should be tagged unverified rather than verified.
 
 > **定位声明**：这是**供讨论和迭代的数学学习地图**，不是经过验证的教学方案。概念位置、年龄分段、四道接缝都是设计草案；证据强弱与适用边界见 [22 篇](roadmap/22-证据强度与适用边界.md)。读之前请看那条声明，别把【猜】当地基用。
@@ -21,6 +23,7 @@
 - 一条**辅助线**：从高中起可以借编程理解案例，但代码给的是例子不是证明——导数、归纳、ε-δ、概率、0.999… 五处会骗人。判据与例子见 [23 篇](roadmap/23-代码辅助理解.md)。
 - 一条**通用性约定**：这份图要能给别的文明用——骨架可直译、典故加解释、口语层整段重写，固定译名与学制处理见 [24 篇](roadmap/24-可翻译性与通用性.md)。
 - 一层**边界**：这份路线图适用到哪——星际移民、高智商人类、硅基文明三种假设下的推演，以及"神经语言"事件的核实。见 [20 篇](roadmap/20-边界与设计判断.md)。
+- 一份**读法指引**：阶段之间为什么会让人觉得"接不上"，以及怎么处理这种割裂感——六个原因、五条应对，核心是"逻辑连续 ≠ 感知连续"。见 [25 篇](roadmap/25-割裂感与应对.md)。
 
 ## 不是什么
 
@@ -73,10 +76,13 @@
 - [22-证据强度与适用边界](roadmap/22-证据强度与适用边界.md) — 定位声明、证据强度四级、适用边界卡、五项验证缺口与两处易误读
 - [23-代码辅助理解](roadmap/23-代码辅助理解.md) — 代码能帮什么、在哪骗人，五个对比例子、一条判据与 Lean 的年龄梯度
 - [24-可翻译性与通用性](roadmap/24-可翻译性与通用性.md) — 三层可译性、固定译名、学制处理与待办清单
+- [25-割裂感与应对](roadmap/25-割裂感与应对.md) — 割裂感的六个原因、五条应对，以及"逻辑连续 ≠ 感知连续"
 
 ## 读法建议
 
 先读 [00-总览](roadmap/00-总览.md)，再看自己所处阶段那一篇，遇到接不上的地方回头看上一级接缝。不要跳级——这是《学记》"学不躐等"的原意【实】。
+
+**如果总觉得"前后接不上"**：先读 [25 篇](roadmap/25-割裂感与应对.md)。它解释割裂感从哪来、怎么处理，核心一句是"逻辑上连续，不等于你现在看得见它连续"。
 
 **读者按学段分**（编辑方针）——不是每一页都面向所有人：
 
