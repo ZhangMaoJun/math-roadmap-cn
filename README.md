@@ -86,7 +86,7 @@
 - [05-本科](roadmap/05-本科.md) — 18-22 岁
 - [06-硕士](roadmap/06-硕士.md) — 22-25 岁
 - [07-博士](roadmap/07-博士.md) — 25-30 岁
-- [08-传统嵌入](roadmap/08-传统嵌入.md) — 教学法与内容两层
+- [08-传统嵌入](roadmap/08-传统嵌入.md) — 教学法与内容两层；附一条判据：十四无记与箭喻（该先做什么，而不是该教什么）
 - [09-形式化对接](roadmap/09-形式化对接.md) — 无 sorry、megatheorem 与边界；开头列全部官方 GitHub 地址（[Formal Papers](https://github.com/google-deepmind/formal-papers)、时期子库、Formal Conjectures、AlphaProof Code、Mathlib、NNG4、miniF2F）
 - [10-易错点资料来源](roadmap/10-易错点资料来源.md) — 各阶段易错点的出处汇总与口径声明
 - [11-多角度与错误分类](roadmap/11-多角度与错误分类.md) — 为什么多角度、错误分哪两类、判据是什么
