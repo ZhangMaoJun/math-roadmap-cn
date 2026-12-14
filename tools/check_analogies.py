@@ -1,10 +1,14 @@
-"""现实对应案例护栏检查（纯标准库，多文件版）。
+"""现实对应护栏检查（纯标准库，多文件版）。
 
-现实对应已按学段部署在 13-19 七篇例题/案例页，本篇脚本扫描这七篇
-"## 现实对应"节的表格，检查：
-1. 崩坏条件非空 —— 准入条件（无崩坏条件不收）
-2. 三态/出处档标注齐全
-3. 挂的题库 ID 在对应题库篇真实存在，且学段匹配（防挂空）
+两层检查：
+A. 例题篇 13-19 的"## 现实对应"节表格（解题锚点）
+   1. 崩坏条件非空 —— 准入条件（无崩坏条件不收）
+   2. 三态/出处档标注齐全
+   3. 挂的题库 ID 在对应题库篇真实存在，且学段匹配（防挂空）
+B. 阶段篇 01-07 的"## 现实入口"节引子（开篇动机）
+   1. 每条含 场景/对应/边界 三栏，边界非空
+   2. 节头有三态标注（【猜/实/未】）
+   3. 指向本学段例题篇的链接存在（防挂错篇）
 
 用法：python tools/check_analogies.py
 退出码：存在 FAIL 时返回 1。
@@ -16,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 ROADMAP = ROOT / "roadmap"
 
-# 学段 -> (承载篇, 题库篇)
+# 学段 -> (例题承载篇, 题库篇)
 SEG_FILES = {
     "幼儿园": ("14-幼儿园例题精讲.md", "28-幼儿园题库.md"),
     "小学": ("13-小学例题精讲.md", "29-小学题库.md"),
@@ -26,8 +30,20 @@ SEG_FILES = {
     "硕士": ("18-硕士案例精讲.md", "33-硕士题库.md"),
     "博士": ("19-博士案例精讲.md", "34-博士题库.md"),
 }
+# 学段 -> 阶段篇（现实入口引子）
+STAGE_FILES = {
+    "幼儿园": "01-幼儿园.md",
+    "小学": "02-小学.md",
+    "初中": "03-初中.md",
+    "高中": "04-高中.md",
+    "本科": "05-本科.md",
+    "硕士": "06-硕士.md",
+    "博士": "07-博士.md",
+}
 ID_RE = re.compile(r"P(幼儿园|小学|初中|高中|本科|硕士|博士)-(\d{2})")
-SECTION_RE = re.compile(r"^##\s+现实对应")
+TABLE_SECTION_RE = re.compile(r"^##\s+现实对应")
+INTRO_SECTION_RE = re.compile(r"^##\s+现实入口")
+SCENE_RE = re.compile(r"^-\s*场景：(.+?)\s*→\s*对应：(.+?)\s*。\s*边界：(.+?)\s*$")
 PLACEHOLDERS = {"", "—", "-", "无", "待补", "N/A", "TODO"}
 SKIP_HEADERS = ("现实物", "CS/IT 对应", "---")
 
@@ -41,12 +57,13 @@ def load_bank_ids():
     return ids
 
 
-def extract_section(text: str):
-    """取'## 现实对应'节的内容，到下一个二级标题为止。"""
+def extract_section(text: str, section_re):
+    """取指定节的内容（含节头行，三态标注在节头），到下一个二级标题为止。"""
     lines, inside = [], False
     for line in text.splitlines():
-        if SECTION_RE.match(line):
+        if section_re.match(line):
             inside = True
+            lines.append(line)  # 保留节头：三态标注写在节标题里
             continue
         if inside and line.startswith("## "):
             break
@@ -56,7 +73,7 @@ def extract_section(text: str):
 
 
 def parse_table(lines, seg, bank_ids, fails):
-    """解析该节表格，返回 (案例数, 检查项数)。"""
+    """解析例题篇表格，返回 (案例数, 检查项数)。"""
     cases, checks = 0, 0
     for lineno, line in enumerate(lines, 1):
         s = line.strip()
@@ -76,53 +93,110 @@ def parse_table(lines, seg, bank_ids, fails):
         # 1) 崩坏条件准入
         checks += 1
         if break_cond.replace("**", "").strip() in PLACEHOLDERS:
-            fails.append(f"{seg} 第{lineno}行：崩坏条件为空/占位符")
+            fails.append(f"[表]{seg} 第{lineno}行：崩坏条件为空/占位符")
 
         # 2) 三态/出处档
         checks += 1
         if not any(k in grade for k in ("实", "猜", "未", "【")):
-            fails.append(f"{seg} 第{lineno}行：缺三态/出处档标注")
+            fails.append(f"[表]{seg} 第{lineno}行：缺三态/出处档标注")
 
         # 3) 题库 ID
         for seg_name, num in ID_RE.findall(id_cell):
             full = f"P{seg_name}-{num}"
             checks += 1
             if full not in bank_ids:
-                fails.append(f"{seg} 第{lineno}行：题库 ID {full} 不存在")
+                fails.append(f"[表]{seg} 第{lineno}行：题库 ID {full} 不存在")
             if seg_name != seg:
-                fails.append(f"{seg} 第{lineno}行：挂了 {seg_name} 的 ID {full}")
+                fails.append(f"[表]{seg} 第{lineno}行：挂了 {seg_name} 的 ID {full}")
 
-        # 简写检测：出现"、"后跟纯数字且无 P 前缀的，无法核验
+        # 简写检测
         if re.search(r"、\s*\d{2}(?!\d)", id_cell):
-            fails.append(f"{seg} 第{lineno}行：ID 简写（如 02、03）无法核验，请写完整 ID")
+            fails.append(f"[表]{seg} 第{lineno}行：ID 简写（如 02、03）无法核验，请写完整 ID")
+    return cases, checks
+
+
+def parse_intro(lines, seg, example_file, fails):
+    """解析阶段篇引子节，返回 (引子数, 检查项数)。"""
+    cases, checks = 0, 0
+    section_text = "\n".join(lines)
+
+    # 节级检查 1：三态标注（节头行在 extract_section 里被跳过，故检查节内导语）
+    checks += 1
+    if not re.search(r"【\s*(猜|实|未)", section_text):
+        fails.append(f"[引]{seg}：现实入口节缺三态标注")
+
+    # 节级检查 2：指向本学段例题篇的链接
+    checks += 1
+    if example_file not in section_text:
+        fails.append(f"[引]{seg}：现实入口节未指向本学段例题篇 {example_file}")
+
+    for lineno, line in enumerate(lines, 1):
+        m = SCENE_RE.match(line.strip())
+        if not m:
+            continue  # 非场景行（导语、链接说明）跳过
+        cases += 1
+        scene, mapping, boundary = (g.strip() for g in m.groups())
+
+        # 1) 场景非空
+        checks += 1
+        if scene in PLACEHOLDERS:
+            fails.append(f"[引]{seg} 第{lineno}行：场景为空")
+
+        # 2) 对应非空
+        checks += 1
+        if mapping in PLACEHOLDERS:
+            fails.append(f"[引]{seg} 第{lineno}行：对应为空")
+
+        # 3) 边界非空（准入条件，与例题篇崩坏条件同规）
+        checks += 1
+        if boundary.replace("**", "").strip() in PLACEHOLDERS:
+            fails.append(f"[引]{seg} 第{lineno}行：边界为空/占位符")
     return cases, checks
 
 
 def main():
     bank_ids = load_bank_ids()
-    total_cases = total_checks = 0
+    t_cases = t_checks = 0   # 例题篇表格
+    i_cases = i_checks = 0   # 阶段篇引子
     fails = []
+
+    print("== A. 例题篇·现实对应表（解题锚点）==")
     for seg, (fname, _) in SEG_FILES.items():
         p = ROADMAP / fname
         if not p.exists():
-            fails.append(f"找不到承载篇：{fname}")
+            fails.append(f"[表]找不到承载篇：{fname}")
             continue
-        lines = extract_section(p.read_text(encoding="utf-8"))
+        lines = extract_section(p.read_text(encoding="utf-8"), TABLE_SECTION_RE)
         if not lines:
-            fails.append(f"{fname}：找不到'## 现实对应'节")
+            fails.append(f"[表]{fname}：找不到'## 现实对应'节")
             continue
         cases, checks = parse_table(lines, seg, bank_ids, fails)
-        total_cases += cases
-        total_checks += checks
+        t_cases += cases
+        t_checks += checks
         print(f"[{seg:<3}] {fname}：{cases} 条 / {checks} 项")
 
-    print(f"\n合计：{total_cases} 条案例 / {total_checks} 项检查 / 题库真实 ID {len(bank_ids)} 个")
+    print("\n== B. 阶段篇·现实入口（开篇引子）==")
+    for seg, fname in STAGE_FILES.items():
+        p = ROADMAP / fname
+        if not p.exists():
+            fails.append(f"[引]找不到阶段篇：{fname}")
+            continue
+        lines = extract_section(p.read_text(encoding="utf-8"), INTRO_SECTION_RE)
+        if not lines:
+            fails.append(f"[引]{fname}：找不到'## 现实入口'节")
+            continue
+        cases, checks = parse_intro(lines, seg, SEG_FILES[seg][0], fails)
+        i_cases += cases
+        i_checks += checks
+        print(f"[{seg:<3}] {fname}：{cases} 条 / {checks} 项")
+
+    print(f"\n合计：表格 {t_cases} 条 / {t_checks} 项；引子 {i_cases} 条 / {i_checks} 项；题库真实 ID {len(bank_ids)} 个")
     if fails:
         print(f"FAIL={len(fails)}")
         for f in fails:
             print("  -", f)
         return 1
-    print("FAIL=0  （崩坏条件非空 / 三态标注齐 / 题库 ID 全部真实且学段匹配）")
+    print("FAIL=0  （表格：崩坏条件非空 / 三态齐 / ID 真实；引子：场景-对应-边界齐 / 边界非空 / 链接指向本学段）")
     return 0
 
 
