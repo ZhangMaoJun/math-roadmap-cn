@@ -6,9 +6,11 @@ A. 例题篇 13-19 的"## 现实对应"节表格（解题锚点）
    2. 三态/出处档标注齐全
    3. 挂的题库 ID 在对应题库篇真实存在，且学段匹配（防挂空）
 B. 阶段篇 01-07 的"## 现实入口"节引子（开篇动机）
-   1. 每条含 场景/对应/边界 三栏，边界非空
+   1. 每条含 场景/对应/边界/概念卡 四栏，边界非空
    2. 节头有三态标注（【猜/实/未】）
    3. 指向本学段例题篇的链接存在（防挂错篇）
+   4. 概念卡栏：要么是真实概念卡 ID（来自 41 篇与 26 篇 yaml），
+      要么写"【未建卡】概念名"（诚实缺口，不硬挂）
 C. 阶段篇 01-07 的"## 本级接缝"节六问指针（审查者入口）
    1. 含指向 40 篇六问体检的链接
    2. 含"最弱"标注与具体问号（第 N 问）
@@ -50,7 +52,11 @@ INTRO_SECTION_RE = re.compile(r"^##\s+现实入口")
 SEAM_SECTION_RE = re.compile(r"^##\s+本级接缝")
 SIXQ_LINK = "40-六问体检与改进方案.md"
 WEAKEST_RE = re.compile(r"最弱[：:]\s*\*\*第\s*[1-6]\s*问")
-SCENE_RE = re.compile(r"^-\s*场景：(.+?)\s*→\s*对应：(.+?)\s*。\s*边界：(.+?)\s*$")
+SCENE_RE = re.compile(r"^-\s*场景：(.+?)\s*→\s*对应：(.+?)。\s*边界：(.+?)\s*概念卡：(.+?)\s*$")
+UNBUILT_RE = re.compile(r"^【未建卡】\S+")
+CONCEPT_CARD_FILES = ("41-概念卡与依赖边第一批.md", "26-架构与外部评审回应.md")
+ID_FIELD_RE = re.compile(r"^id:\s*(\S+)\s*$", re.M)
+CARD_REF_RE = re.compile(r"^([a-z][a-z0-9_]*)\s*（[^）]+）$")
 PLACEHOLDERS = {"", "—", "-", "无", "待补", "N/A", "TODO"}
 SKIP_HEADERS = ("现实物", "CS/IT 对应", "---")
 
@@ -61,6 +67,16 @@ def load_bank_ids():
         p = ROADMAP / bank
         if p.exists():
             ids.update(m.group(0) for m in ID_RE.finditer(p.read_text(encoding="utf-8")))
+    return ids
+
+
+def load_card_ids():
+    ids = set()
+    for fname in CONCEPT_CARD_FILES:
+        p = ROADMAP / fname
+        if p.exists():
+            for block in re.findall(r"```yaml\n(.*?)```", p.read_text(encoding="utf-8"), flags=re.S):
+                ids.update(ID_FIELD_RE.findall(block))
     return ids
 
 
@@ -122,7 +138,7 @@ def parse_table(lines, seg, bank_ids, fails):
     return cases, checks
 
 
-def parse_intro(lines, seg, example_file, fails):
+def parse_intro(lines, seg, example_file, card_ids, fails, stats):
     """解析阶段篇引子节，返回 (引子数, 检查项数)。"""
     cases, checks = 0, 0
     section_text = "\n".join(lines)
@@ -138,11 +154,14 @@ def parse_intro(lines, seg, example_file, fails):
         fails.append(f"[引]{seg}：现实入口节未指向本学段例题篇 {example_file}")
 
     for lineno, line in enumerate(lines, 1):
-        m = SCENE_RE.match(line.strip())
+        s = line.strip()
+        m = SCENE_RE.match(s)
         if not m:
+            if s.startswith("- 场景："):
+                fails.append(f"[引]{seg} 第{lineno}行：引子格式不符（需 场景→对应。边界：… 概念卡：…）")
             continue  # 非场景行（导语、链接说明）跳过
         cases += 1
-        scene, mapping, boundary = (g.strip() for g in m.groups())
+        scene, mapping, boundary, card = (g.strip() for g in m.groups())
 
         # 1) 场景非空
         checks += 1
@@ -158,6 +177,23 @@ def parse_intro(lines, seg, example_file, fails):
         checks += 1
         if boundary.replace("**", "").strip() in PLACEHOLDERS:
             fails.append(f"[引]{seg} 第{lineno}行：边界为空/占位符")
+
+        # 4) 概念卡必填：真实卡 ID，或诚实标【未建卡】概念名
+        checks += 1
+        if not card:
+            fails.append(f"[引]{seg} 第{lineno}行：概念卡为空")
+        elif card.startswith("【未建卡】"):
+            if not UNBUILT_RE.match(card):
+                fails.append(f"[引]{seg} 第{lineno}行：未建卡需写概念名")
+            stats["unbuilt"] += 1
+        else:
+            mm = CARD_REF_RE.match(card)
+            if not mm:
+                fails.append(f"[引]{seg} 第{lineno}行：概念卡格式应为 'id（名称）' 或 '【未建卡】概念名'：{card}")
+            elif mm.group(1) not in card_ids:
+                fails.append(f"[引]{seg} 第{lineno}行：概念卡 ID 不存在：{mm.group(1)}")
+            else:
+                stats["anchored"] += 1
     return cases, checks
 
 
@@ -185,10 +221,12 @@ def check_pointers(lines, seg, fails):
 
 def main():
     bank_ids = load_bank_ids()
+    card_ids = load_card_ids()
     t_cases = t_checks = 0   # 例题篇表格
     i_cases = i_checks = 0   # 阶段篇引子
     p_checks = 0             # 阶段篇六问指针
     fails = []
+    stats = {"anchored": 0, "unbuilt": 0}
 
     print("== A. 例题篇·现实对应表（解题锚点）==")
     for seg, (fname, _) in SEG_FILES.items():
@@ -215,7 +253,7 @@ def main():
         if not lines:
             fails.append(f"[引]{fname}：找不到'## 现实入口'节")
             continue
-        cases, checks = parse_intro(lines, seg, SEG_FILES[seg][0], fails)
+        cases, checks = parse_intro(lines, seg, SEG_FILES[seg][0], card_ids, fails, stats)
         i_cases += cases
         i_checks += checks
         print(f"[{seg:<3}] {fname}：{cases} 条 / {checks} 项")
@@ -228,13 +266,13 @@ def main():
         p_checks += n
         print(f"[{seg:<3}] {fname}：{n} 项")
 
-    print(f"\n合计：表格 {t_cases} 条 / {t_checks} 项；引子 {i_cases} 条 / {i_checks} 项；六问指针 {p_checks} 项；题库真实 ID {len(bank_ids)} 个")
+    print(f"\n合计：表格 {t_cases} 条 / {t_checks} 项；引子 {i_cases} 条 / {i_checks} 项（已挂卡 {stats['anchored']}、未建卡 {stats['unbuilt']}）；六问指针 {p_checks} 项；题库真实 ID {len(bank_ids)} 个；概念卡 ID {len(card_ids)} 个")
     if fails:
         print(f"FAIL={len(fails)}")
         for f in fails:
             print("  -", f)
         return 1
-    print("FAIL=0  （表格：崩坏条件非空 / 三态齐 / ID 真实；引子：场景-对应-边界齐 / 链接指向本学段；六问：指针指向40篇 / 最弱问标注 / 三态）")
+    print("FAIL=0  （表格：崩坏条件非空 / 三态齐 / ID 真实；引子：场景-对应-边界-概念卡齐 / 卡 ID 真实或标未建卡 / 链接指向本学段；六问：指针指向40篇 / 最弱问标注 / 三态）")
     return 0
 
 
