@@ -85,8 +85,12 @@ def main():
         miss = [f for f in FIELDS if f not in d]
         if miss:
             fails.append(f"卡 {cid} 缺字段: {miss}")
-        if not d.get("verification_status", "").startswith("Draft"):
-            fails.append(f"卡 {cid} verification_status 非 Draft: {d.get('verification_status')}")
+        vs = d.get("verification_status", "")
+        if not vs.startswith("Draft"):
+            fails.append(f"卡 {cid} verification_status 非 Draft 起头: {vs}")
+        missing_states = [k for k in ("数学审核", "教学测试", "形式化") if f"{k}:" not in vs]
+        if missing_states:
+            fails.append(f"卡 {cid} 验证状态缺四维: {missing_states}")
         print(f"  - {cid}: 字段 {len(FIELDS) - len(miss)}/{len(FIELDS)}，"
               f"状态 {d.get('verification_status','?').split('（')[0]}")
 
