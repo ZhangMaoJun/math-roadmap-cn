@@ -6,7 +6,7 @@
   3. 每张卡 real_anchors：可为【未】；有锚时必须带"崩坏"条件 + 至少一个真实题库 ID（28-34 篇存在）；
   4. 依赖边表每条 5 栏，且"关系"必须是四分里的一种
      （必要先修 / 常用先修 / 概念关联 / 应用）；
-  5. 定理依赖表每条 4 栏。
+  5. 定理依赖表每条 7 栏（定理 / 依赖 / 依赖什么 / 条件不可删 / 删掉会怎样 / 后续被用于 / 档）。
 
 不检查：数学对错、依赖判断真假（那是专业审核的事）、有没有所有知识点。
 范围：roadmap/41-概念卡与依赖边第一批.md 与 roadmap/26-架构与外部评审回应.md 的 ```yaml 块，
@@ -162,8 +162,8 @@ def main():
         thms = []
     print(f"定理依赖：{len(thms)} 条")
     for r in thms:
-        if len(r) < 4:
-            fails.append(f"定理依赖缺栏: {r}")
+        if len(r) < 7:
+            fails.append(f"定理依赖缺栏（需 7 栏）: {r}")
 
     print("-" * 44)
     if fails:
@@ -171,7 +171,7 @@ def main():
         for f in fails:
             print("  -", f)
         return 1
-    print(f"PASS：{len(cards)} 张卡各 18/18 字段、四维齐、现实锚合规，依赖边 {len(deps)} 条合规、定理依赖 {len(thms)} 条有栏。")
+    print(f"PASS：{len(cards)} 张卡各 18/18 字段、四维齐、现实锚合规，依赖边 {len(deps)} 条合规、定理依赖 {len(thms)} 条各 7 栏有栏。")
     return 0
 
 
