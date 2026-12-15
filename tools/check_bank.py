@@ -294,9 +294,9 @@ def check_structure(text, seg):
     else:
         add("FAIL", "护栏2-标题前缀", "缺 [题库] 前缀")
 
-    # 状态声明
-    if "Draft / 未专业审核" in text:
-        add("PASS", "护栏4-状态", "标 Draft / 未专业审核")
+    # 状态声明（四态：Draft｜数学审核｜教学测试｜形式化）
+    if "Draft" in text and ("数学审核:未" in text or "未专业审核" in text):
+        add("PASS", "护栏4-状态", "标 Draft 四态状态声明")
     else:
         add("FAIL", "护栏4-状态", "缺 Draft 状态声明")
 
