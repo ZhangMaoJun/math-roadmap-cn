@@ -1,34 +1,77 @@
-# 数学主干路线：从幼儿园到数学博士
+# 数学知识组织系统
 
-一份按人类通行学制排列的数学概念骨架，附中国传统教学法的嵌入位置。
+## Mathematical Knowledge Organization System
 
-> **Abstract (English)** — A concept map of mathematics from age three to the PhD, laid out as seven stages, four seams, and six gear shifts. It is a discussion draft, not a validated curriculum: every substantive claim carries one of three tags — verified, unverified, or conjecture — and the stages follow the Chinese school system by default, with ages as reference points only.
->
-> Chinese pedagogy (the *Xueji*, the abacus, the *Nine Chapters*) appears as entry points, never as the trunk. A second track organizes the same material by logical dependency rather than cognitive order, for learners who do not follow a human developmental path.
->
-> Formal verification is addressed only at the doctoral end; code is treated as an example generator, not a proof machine. The structure is written to be translatable; plain-language sections are meant to be rewritten, not translated.
->
-> A companion guide addresses why the stages feel discontinuous to learners and how to respond: logical continuity and perceived continuity are not the same thing, and a gear shift is the mechanism by which the latter is reached.
->
-> Corrections are welcome — especially where a claim should be tagged unverified rather than verified.
+**面向人类与 AI 的数学知识图谱、学习路径与验证框架。**
 
-> **定位声明**：这是**供讨论和迭代的数学学习地图**，不是经过验证的教学方案。概念位置、年龄分段、四道接缝都是设计草案；证据强弱与适用边界见 [22 篇](roadmap/22-证据强度与适用边界.md)。读之前请看那条声明，别把【猜】当地基用。
+本项目尝试建立一套跨越幼儿园至数学博士阶段的数学知识组织系统。
+
+它不只是按照年龄和学制排列数学知识，而是尝试同时组织：
+
+1. **数学知识本体**：概念、定义、定理、证明、反例及其逻辑依赖。
+2. **人类学习路径**：知识顺序、阶段衔接、认知门槛与不同学习路径。
+3. **教学与认知证据**：例题、常见错误、现实应用、教学经验及其适用边界。
+4. **可靠性与验证机制**：来源追踪、程序校验、独立审查与形式化验证。
+
+长期目标是探索一种能够被人类理解、被 AI 检索和推理、并逐步通过机器验证的数学知识基础设施。
+
+**当前状态：研究型原型，持续迭代中。**
+
+本项目尚不是经过专业数学审核、真实学习者测试和系统形式化验证的成熟知识体系。所有概念关系、学习顺序和适用范围均应依据其证据状态审慎使用。
+
+> **仓库名称说明**：GitHub 仓库地址仍为 [ZhangMaoJun/math-roadmap-cn](https://github.com/ZhangMaoJun/math-roadmap-cn)，沿用项目早期的历史命名；展示名称与项目定位已升级为「数学知识组织系统 / Mathematical Knowledge Organization System」。
+
+> **Abstract (English)** — A research prototype of a **Mathematical Knowledge Organization System** for humans and AI: a mathematical knowledge graph, a learning-path layer, and a verification framework. It attempts to organize four functional components: (A) a mathematical ontology of concepts, definitions, theorems, proofs, counterexamples and logical dependencies; (B) human learning paths covering sequence, transitions, cognitive thresholds and alternative routes; (C) teaching and cognitive evidence including examples, common errors, real-world cases and their boundaries; and (D) reliability and verification mechanisms including provenance, programmatic checks, independent review and formal verification. **Status: research prototype, under continuous iteration.** It has not yet undergone professional mathematical review, real-learner testing, or systematic formal verification. The repository name `math-roadmap-cn` is retained for historical and URL continuity.
+>
+> The material currently includes a seven-stage learning path (kindergarten to PhD) with four seams and six shifts, Chinese pedagogy as entry points only, plain-language restatements, example/case pages, question banks, five draft concept cards, and structural validation scripts. Formal verification is addressed only at the doctoral end and has not been performed; code is treated as an example generator, not a proof machine. Every substantive claim carries one of three tags — verified, unverified, or conjecture — and corrections are welcome.
+
+> **定位与证据边界**：本库是研究型原型，不是经过验证的教学方案；概念位置、年龄分段、接缝与依赖关系都是设计草案，证据强弱与适用边界见 [22 篇](roadmap/22-证据强度与适用边界.md)。读之前请看该声明，别把【猜】当地基用。
 
 ## 历史局限性与阅读前提（开篇说明）
 
 这是一份**有明确时点的草稿**，不是定论。写在这里，是提醒读者它在哪里可能过时、可能错：
 
-- **时点局限**：内容截至 2026-12-15；文献检索、课标版本与外部评审都有时点，之后的修订、新课标或新研究未纳入【实，编写时间】。
+- **时点局限**：主体内容截至 2026-12-15，2026-12-17 更新项目定位与状态说明；文献检索、课标版本与外部评审都有时点，之后的修订、新课标或新研究未纳入【实，编写时间】。
 - **未审核、未测试、未形式化**：全库标注 `Draft｜数学审核:未｜教学测试:未｜形式化:未`；本体层只有 5 张概念卡（[41 篇](roadmap/41-概念卡与依赖边第一批.md) 4 张 + [26 篇](roadmap/26-架构与外部评审回应.md) 收敛 1 张），依赖边与定理依赖全为【猜】，没有数学专业审核、真实读者试读或形式化验证【实，见 41 篇与 22 篇】。
 - **证据借自他人、非本库测量**：易错点与认知研究来自他人样本（学校、地区、年份各异），不能当全国常量；本库没有自己的测量数据【实，见 22 篇】。
 - **默认中国学制**：七阶段年龄分段参照中国通行学制，是制度参照不是认知规律；换学制或"无学制读者"时整段要重排【实，见 20、24 篇】。
 - **AI 参与生成**：内容由 AI 辅助整理与校验，脚本只查结构不查数学对错；错误可能存在，欢迎按篇末入口报 issue 纠正【猜，编辑自述】。
+
+## 四个功能组成与当前状态
+
+以下四项是**功能组成**（项目“组织什么”），不是四个技术层级；[26 篇](roadmap/26-架构与外部评审回应.md) 的三层架构（数学本体层 / 学习路径层 / 教学与认知层）仍是现有架构说明，可靠性与验证机制（D）是跨层机制，不另立技术层。
+
+| 功能组成 | 本仓库承载 | 当前状态（2026-12-17 核对） |
+|---|---|---|
+| **A. 数学知识本体** | [41 篇](roadmap/41-概念卡与依赖边第一批.md) 5 张概念卡（位值制/函数/导数/极限/收敛）、8 条依赖边（A 逻辑图 / B 学习路径图两表）、4 条定理依赖；[26 篇](roadmap/26-架构与外部评审回应.md) 三层架构与规范 | **起步，未建成**：5 张卡均为 `Draft｜数学审核:未｜教学测试:未｜形式化:未`；依赖与定理依赖全为【猜】；覆盖远未到 05/06/07 主要知识群【实，见 41/26 篇】 |
+| **B. 人类学习路径** | [00 篇](roadmap/00-总览.md) 七阶段 / 四接缝 / 六次换轨；01-07 阶段篇；13-19 例题/案例；[21 篇](roadmap/21-硅基路线.md) 硅基路线（视图）；[25 篇](roadmap/25-割裂感与应对.md) 读法 | **已有主体草案，未教学验证**：阶段与接缝为设计草案【猜】；年龄默认中国学制，是制度参照不是认知规律；真实读者试读未做【实，见 22 篇】 |
+| **C. 教学与认知证据** | [10 篇](roadmap/10-易错点资料来源.md) 易错点出处、[11](roadmap/11-多角度与错误分类.md)/[12 篇](roadmap/12-术语大白话.md) 讲法、13-19 例题/案例、27-34 题库、[37 篇](roadmap/37-认知层复核结果.md) 认知复核、[39 篇](roadmap/39-现实对应案例.md) 现实对应 | **部分有，非本库测量**：易错点样本借自他人研究；题库全为 Draft；认知复核为 AI 辅助；真实学习者测试未做【实，见 22/37 篇】 |
+| **D. 可靠性与验证机制** | 三态/四态字段；[22 篇](roadmap/22-证据强度与适用边界.md) 证据强度；`tools/` 下 6 个 `check_*.py` 结构校验脚本；[27](roadmap/27-题库总纲.md)/[35 篇](roadmap/35-护栏校验结果.md) 题库护栏；[36 篇](roadmap/36-独立断言与外部复核.md) 独立断言与外部复核（AI 盲题，非专业审稿）；[09 篇](roadmap/09-形式化对接.md) 形式化对接说明 | **部分实现，层次有限**：程序校验只查结构/数值断言，不查数学对错；独立审查为初步流程；数学专业审核、真实学习者测试、Lean 系统形式化均未完成【实，见 35/36/41/09 篇】 |
+
+## 当前能力与长期目标
+
+长期目标中的「被 AI 检索和推理、逐步通过机器验证」**不等于现状**。分清四档：已实现 / 初步实现但未充分验证 / 仅设计方案 / 长期愿景。
+
+| 事项 | 当前状态分级 | 事实与边界 |
+|---|---|---|
+| 数学知识图谱 / 数学知识本体（概念卡、依赖边、定理依赖） | **起步，远未建成（不是完整图谱）** | 5 张 Draft 概念卡、8 条边（A/B 两图）、4 条定理依赖；无专业审核，覆盖远未到本科—博士知识群【实，41 篇】 |
+| 人类学习路径 | **已有主体草案** | 七阶段、四接缝、六次换轨；默认中国学制，年龄是制度参照；无真人试读【实/猜，00/22 篇】 |
+| 教学与认知证据 | **部分有（外部证据为主）** | 例题、题库、易错点出处已整理；样本借自他人，非本库测量；教学测试未做【实，22 篇】 |
+| 自动检查（程序校验） | **已实现，仅结构/数值层面** | 6 个 `tools/check_*.py` 脚本与题库护栏已跑通；不检查数学证明真伪，不替代专业审核【实，35/41 篇】 |
+| 独立审查 | **初步流程，未完成** | 36 篇盲题包/提示词模板、37 篇 AI 认知复核；无外部数学专业审稿、无真人教学测试【实】 |
+| AI 检索数学知识 | **未实现（长期目标）** | 当前仓库是 Markdown 文档 + 本地脚本，无向量库、检索 API、在线服务或语料后端【实，按仓库现状】 |
+| AI 理解数学知识 | **未实现（长期目标）** | AI 参与过文本起草/核查记录，不等于系统具备数学理解能力；无推理/语义接口【实/猜，见创作说明、36/37 篇】 |
+| AI 推理数学知识 | **未实现（长期目标）** | 无自动定理证明/推理引擎；36/37 篇是 AI 辅助复核记录，不是系统推理能力【实】 |
+| Lean 形式化验证 | **仅接口说明与入口索引，未实现** | 09 篇为对接说明与分阶段【猜】表；41 篇 5 张卡 `形式化:未`；本机未装成 Lean，未形式化任何命题【实，09/41 篇】 |
+| 真实学习者测试 | **未做** | 22 篇六项缺口第 2 项；无真实读者试读数据【实，22 篇】 |
 
 ## 为什么写这个（作者自述）
 
 > **这一节是作者意图，不是关于世界的断言。** 它的真来自作者承认，不需要外部出处，也**不参与三态分级**；它更不能反过来证明本库有用——有效性归有效性，见下与 [20 篇](roadmap/20-边界与设计判断.md)。
 
 **作者自述**（2026-12-14）【实，作者自述】：在 GitHub 建这个仓库，是想做一份**数学知识路线（图谱）**——七阶段、四接缝、六次换轨；也含一层**备份**的意思：为人类积累一部分**能实操的历史**。
+
+> 这是作者 2026-12-14 的早期自述；按当前定位，其中的「数学知识路线（图谱）」落在本系统的**人类学习路径**与**数学知识本体**两个组成部分中，不等同于整个项目的全部内容。
 
 **"备份"有三个意思，混起来会自欺**（拆解见 [20 篇](roadmap/20-边界与设计判断.md)）：
 
@@ -61,6 +104,7 @@
 - 不是课程标准，不是教材，不是考试大纲，也**不是经过验证的教学方案**（六项缺口见 [22 篇](roadmap/22-证据强度与适用边界.md)）。
 - 不是"人人按此必成数学家"的承诺。它只是把概念顺序和断点摆出来，让人能自己检查走到了哪一级。
 - 不是对任何形式化项目的背书。**这里说的"只在末端接得上"，指的是当前对接的 [Formal Papers](https://github.com/google-deepmind/formal-papers) 仓库不是面向前期学习的教材**；不是说 Lean 或形式化方法本身对早期证明学习没有帮助——后者本库未验证，见 [09 篇](roadmap/09-形式化对接.md) 与 [22 篇](roadmap/22-证据强度与适用边界.md)。全部相关仓库地址（含 Formal Conjectures、AlphaProof Code、Mathlib、入门工具）列在 09 篇开头，给地址不等于推荐使用。
+- 不是已经实现的 AI 数学系统：目前没有 AI 检索、AI 自动推理或 Lean 形式化验证服务；这些是长期目标，不是现有能力（见 [当前能力与长期目标](#当前能力与长期目标)）。
 
 ## 三态标注（硬规则）
 
@@ -174,7 +218,7 @@
 
 ## 状态
 
-**当前状态**（本库无正式版本号）：骨架、正文、例题/案例、边界推演与证据分级已就位；本轮立三层架构、依赖四分规范、冻结新增主题（见 [26 篇](roadmap/26-架构与外部评审回应.md)），并发布七段题库（27-34 篇，全部 `Draft｜数学审核:未｜教学测试:未｜形式化:未`，先发后改）；护栏已由 `tools/check_bank.py` 实测跑通（35 篇，结构 0 失败、21 道可验断言全过，实测覆盖率替换总纲估计值）；认知层复核见 37 篇；外部视频链接由 `tools/check_video_links.py` 实测（OK=7 / FAIL=0 / SKIP=1，见 38 篇），现实对应与六问指针由 `tools/check_analogies.py` 扫三层实测（例题表 21 条 / 66 项 + 阶段篇引子 24 条 / 110 项，其中已挂概念卡 4、未建卡 20；六问指针 21 项，FAIL=0，见 39/40 篇）。六问体检见 40 篇：第 6 问"怎样证明掌握"全库为零，已作为第 6 项登记进 22 篇缺口表（六项缺口）。本体层第一批真内容见 41 篇：4 张新概念卡 + 收敛样例（共 5 张，18/18 字段，现实锚 3 挂 / 2 未）、8 条依赖边、4 条定理依赖（各 7 栏：含条件不可删/反例/后续使用），由 `tools/check_cards.py` 实测 PASS（反向测试有效；只查结构不查数学）。**定位：供讨论迭代的学习地图，非经验证教学方案**。尚未做真实读者试读与对照验证（见 22 篇）。欢迎按三态规则补出处、纠正【猜】，题库错误按篇末入口报 issue。
+**当前状态**（本库无正式版本号）：骨架、正文、例题/案例、边界推演与证据分级已就位；本轮立三层架构、依赖四分规范、冻结新增主题（见 [26 篇](roadmap/26-架构与外部评审回应.md)），并发布七段题库（27-34 篇，全部 `Draft｜数学审核:未｜教学测试:未｜形式化:未`，先发后改）；护栏已由 `tools/check_bank.py` 实测跑通（35 篇，结构 0 失败、21 道可验断言全过，实测覆盖率替换总纲估计值）；认知层复核见 37 篇；外部视频链接由 `tools/check_video_links.py` 实测（OK=7 / FAIL=0 / SKIP=1，见 38 篇），现实对应与六问指针由 `tools/check_analogies.py` 扫三层实测（例题表 21 条 / 66 项 + 阶段篇引子 24 条 / 110 项，其中已挂概念卡 4、未建卡 20；六问指针 21 项，FAIL=0，见 39/40 篇）。六问体检见 40 篇：第 6 问"怎样证明掌握"全库为零，已作为第 6 项登记进 22 篇缺口表（六项缺口）。本体层第一批真内容见 41 篇：4 张新概念卡 + 收敛样例（共 5 张，核心 18 字段 + 分字段，现实锚 3 挂 / 2 未）、8 条依赖边（A/B 两图）、4 条定理依赖（各 7 栏：含充分条件/反例/后续使用），由 `tools/check_cards.py` 实测 PASS（反向测试有效；只查结构不查数学）。**定位：面向人类与 AI 的数学知识组织系统（研究型原型），不是经过验证的教学方案**。尚未做专业数学审核、真实学习者试读与对照验证、系统形式化验证（见 22 篇）。欢迎按三态规则补出处、纠正【猜】，题库错误按篇末入口报 issue。
 
 ## 附录：建库缘由补记——把"星际殖民"从动机里收回
 
